@@ -303,7 +303,9 @@ mod webrtc {
         // numerics do not depend on which image built the library. MSVC does
         // not take this flag and does not contract by default.
         let mut compile_args: Vec<String> = Vec::new();
-        if !target_is_msvc() {
+        // Not on Apple targets: the app this fork serves has shipped Mac builds
+        // with clang's default, and those must compile exactly as before.
+        if !target_is_msvc() && !target_is_macos() {
             compile_args.push("-ffp-contract=off".to_owned());
         }
 
