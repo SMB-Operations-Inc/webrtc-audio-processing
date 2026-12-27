@@ -524,6 +524,12 @@ fn main() -> Result<()> {
         println!("cargo:rustc-link-lib=framework=CoreFoundation");
     }
 
+    // WebRTC's system_time.cc calls timeGetTime, which lives in winmm. Without
+    // this a binary that links nothing else from winmm fails with LNK2019.
+    if env::var("CARGO_CFG_TARGET_OS").is_ok_and(|os| os == "windows") {
+        println!("cargo:rustc-link-lib=winmm");
+    }
+
     let mut cc_build = cc::Build::new();
 
     if cfg!(feature = "experimental-aec3-config") {
